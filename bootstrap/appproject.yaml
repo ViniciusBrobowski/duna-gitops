@@ -1,0 +1,21 @@
+# Projeto do Argo CD para o Duna Cloud. Aplicado UMA vez, à mão (kubectl apply), antes
+# das Applications. Em vez do projeto "default" (aberto), este limita:
+#  - de quais repositórios as aplicações podem ler;
+#  - para quais clusters e namespaces podem implantar;
+#  - que tipos de recurso de cluster podem criar (nenhum).
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: duna
+  namespace: argocd
+spec:
+  description: Duna Cloud (Redis, RabbitMQ e canais)
+  sourceRepos:
+    - https://github.com/ViniciusBrobowski/duna-gitops
+    - https://github.com/ViniciusBrobowski/duna-channel
+    - https://groundhog2k.github.io/helm-charts/
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: duna
+  # Nenhum recurso de escopo de cluster (Namespace, ClusterRole...): só o que vive no namespace.
+  clusterResourceWhitelist: []

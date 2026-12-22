@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: canal
+  namespace: argocd
+spec:
+  project: duna
+  sources:
+    # O chart do canal mora no repositório do serviço. Fixado por COMMIT (não por branch):
+    # subir uma versão nova do chart é um PR aqui, com revisão e histórico.
+    - repoURL: https://github.com/ViniciusBrobowski/duna-channel
+      targetRevision: f8b47ba7f26831cdc87850b47d5493b35b0ca0f7
+      path: deploy/helm/duna-channel
+      helm:
+        releaseName: canal
+        valueFiles:
+          - $values/values/local/canal.yaml
+    - repoURL: https://github.com/ViniciusBrobowski/duna-gitops
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: duna
+  syncPolicy: {}
