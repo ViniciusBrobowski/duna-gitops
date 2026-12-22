@@ -1,4 +1,4 @@
-# Canal no ambiente local (Docker Desktop). A imagem vem do Docker local:
+# Canal no ambiente de homologação (Docker Desktop). A imagem vem do Docker local:
 #   docker build -t duna-channel:dev-<commit> .   (na raiz do duna-channel)
 # Use uma tag NOVA a cada versão: com a tag fixa "dev" o nó reaproveita a imagem antiga
 # (imagePullPolicy IfNotPresent) e o pod novo roda código velho.

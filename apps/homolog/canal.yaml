@@ -1,20 +1,20 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: redis
+  name: canal
   namespace: argocd
 spec:
   project: duna
-  # Duas fontes: o chart (repositório de charts) e os values (este repositório).
-  # "ref: values" dá um apelido ao segundo, usado no caminho $values/... do primeiro.
   sources:
-    - repoURL: https://groundhog2k.github.io/helm-charts/
-      chart: redis
-      targetRevision: 2.5.5
+    # O chart do canal mora no repositório do serviço. Fixado por COMMIT (não por branch):
+    # subir uma versão nova do chart é um PR aqui, com revisão e histórico.
+    - repoURL: https://github.com/ViniciusBrobowski/duna-channel
+      targetRevision: cc3d3d3b8bd9a6c312781dc1495c77eaceabf1d3
+      path: deploy/helm/duna-channel
       helm:
-        releaseName: redis
+        releaseName: canal
         valueFiles:
-          - $values/values/local/redis.yaml
+          - $values/values/homolog/canal.yaml
     - repoURL: https://github.com/ViniciusBrobowski/duna-gitops
       targetRevision: main
       ref: values

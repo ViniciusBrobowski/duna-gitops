@@ -1,4 +1,4 @@
-# RabbitMQ no ambiente local. Imagens fixadas por digest.
+# RabbitMQ no ambiente de homologação. Imagens fixadas por digest.
 # Usuário, senha e erlang cookie NÃO ficam aqui: vêm do Secret "rabbitmq-auth", criado à mão
 # no cluster (ver README, seção Segredos). O Argo CD não gerencia esse Secret.
 image:

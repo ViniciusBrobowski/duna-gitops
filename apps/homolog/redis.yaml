@@ -1,18 +1,20 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: rabbitmq
+  name: redis
   namespace: argocd
 spec:
   project: duna
+  # Duas fontes: o chart (repositório de charts) e os values (este repositório).
+  # "ref: values" dá um apelido ao segundo, usado no caminho $values/... do primeiro.
   sources:
     - repoURL: https://groundhog2k.github.io/helm-charts/
-      chart: rabbitmq
-      targetRevision: 2.3.11
+      chart: redis
+      targetRevision: 2.5.5
       helm:
-        releaseName: rabbitmq
+        releaseName: redis
         valueFiles:
-          - $values/values/local/rabbitmq.yaml
+          - $values/values/homolog/redis.yaml
     - repoURL: https://github.com/ViniciusBrobowski/duna-gitops
       targetRevision: main
       ref: values

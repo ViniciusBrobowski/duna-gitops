@@ -1,5 +1,5 @@
-# Redis no ambiente local (Docker Desktop). Imagem oficial fixada por digest.
-# Sem senha e sem persistência: só para o lab local.
+# Redis no ambiente de homologação (Docker Desktop). Imagem oficial fixada por digest.
+# Sem senha e sem persistência: só para o lab.
 image:
   tag: "8-alpine@sha256:2bde1a2433be5f310d1be735ac9024348caee9e03de84e20f17bc324d8c04177"
 resources:
