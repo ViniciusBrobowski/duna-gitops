@@ -1,20 +1,18 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: canal
+  name: rabbitmq
   namespace: argocd
 spec:
   project: duna
   sources:
-    # O chart do canal mora no repositório do serviço. Fixado por COMMIT (não por branch):
-    # subir uma versão nova do chart é um PR aqui, com revisão e histórico.
-    - repoURL: https://github.com/ViniciusBrobowski/duna-channel
-      targetRevision: cc3d3d3b8bd9a6c312781dc1495c77eaceabf1d3
-      path: deploy/helm/duna-channel
+    - repoURL: https://groundhog2k.github.io/helm-charts/
+      chart: rabbitmq
+      targetRevision: 2.3.11
       helm:
-        releaseName: canal
+        releaseName: rabbitmq
         valueFiles:
-          - $values/values/local/canal.yaml
+          - $values/values/homolog/rabbitmq.yaml
     - repoURL: https://github.com/ViniciusBrobowski/duna-gitops
       targetRevision: main
       ref: values
