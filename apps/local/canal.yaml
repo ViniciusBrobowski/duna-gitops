@@ -9,7 +9,7 @@ spec:
     # O chart do canal mora no repositório do serviço. Fixado por COMMIT (não por branch):
     # subir uma versão nova do chart é um PR aqui, com revisão e histórico.
     - repoURL: https://github.com/ViniciusBrobowski/duna-channel
-      targetRevision: f8b47ba7f26831cdc87850b47d5493b35b0ca0f7
+      targetRevision: cc3d3d3b8bd9a6c312781dc1495c77eaceabf1d3
       path: deploy/helm/duna-channel
       helm:
         releaseName: canal
