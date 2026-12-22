@@ -1,6 +1,8 @@
 # Canal no ambiente local (Docker Desktop). A imagem vem do Docker local:
-#   docker build -t duna-channel:dev .   (na raiz do duna-channel)
+#   docker build -t duna-channel:dev-<commit> .   (na raiz do duna-channel)
+# Use uma tag NOVA a cada versão: com a tag fixa "dev" o nó reaproveita a imagem antiga
+# (imagePullPolicy IfNotPresent) e o pod novo roda código velho.
 # Na OCI isto vira uma tag imutável publicada num registro (ADR da migração).
 image:
-  tag: dev
+  tag: dev-cc3d3d3
   pullPolicy: IfNotPresent
