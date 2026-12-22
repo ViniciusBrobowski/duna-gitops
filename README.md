@@ -27,8 +27,9 @@ kubectl create namespace duna
 kubectl apply -f bootstrap/appproject.yaml
 kubectl apply -f apps/local/
 ```
-As Applications nascem **sem sincronização automática**: abra a interface (veja abaixo),
-confira o diff e sincronize cada uma. Ordem sugerida: `redis`, `rabbitmq` e `canal`.
+As Applications têm **sincronização automática** com `prune` e `selfHeal`: ao aplicá-las, o
+Argo CD cria tudo sozinho. O canal pode reiniciar algumas vezes até o RabbitMQ ficar pronto
+(`retry` com espera crescente); estabiliza sozinho.
 
 ### Se já existem releases instalados com `helm install`
 Remova-os antes da primeira sincronização, senão o Helm e o Argo CD disputam os mesmos
@@ -59,10 +60,10 @@ Troque a senha e apague o Secret inicial depois do primeiro acesso.
 
 ## Como mudar algo
 1. Edite o arquivo de values (ou a versão do chart na Application) e abra um PR.
-2. Depois do merge, o Argo CD marca a aplicação como `OutOfSync`. Confira o diff e
-   sincronize.
+2. Depois do merge, o Argo CD detecta a mudança e aplica sozinho (por padrão consulta o Git
+   a cada ~3 minutos). Acompanhe na interface.
 3. Para subir uma versão do chart do canal, troque o commit em `apps/local/canal.yaml`.
-   Nunca use `--set` ou `helm upgrade` à mão: o Git é a única fonte.
+   Nunca use `--set`, `helm upgrade` ou `kubectl edit` à mão: o `selfHeal` desfaz a mudança.
 
 ## Regras do repositório
 - Todas as GitHub Actions fixadas por hash de commit (verificado no CI).
