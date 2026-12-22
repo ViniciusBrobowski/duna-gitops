@@ -1,0 +1,6 @@
+# Canal no ambiente local (Docker Desktop). A imagem vem do Docker local:
+#   docker build -t duna-channel:dev .   (na raiz do duna-channel)
+# Na OCI isto vira uma tag imutável publicada num registro (ADR da migração).
+image:
+  tag: dev
+  pullPolicy: IfNotPresent

@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: rabbitmq
+  namespace: argocd
+spec:
+  project: duna
+  sources:
+    - repoURL: https://groundhog2k.github.io/helm-charts/
+      chart: rabbitmq
+      targetRevision: 2.3.11
+      helm:
+        releaseName: rabbitmq
+        valueFiles:
+          - $values/values/local/rabbitmq.yaml
+    - repoURL: https://github.com/ViniciusBrobowski/duna-gitops
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: duna
+  syncPolicy: {}

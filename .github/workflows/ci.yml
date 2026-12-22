@@ -1,0 +1,51 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Menor privilégio: o token do workflow só lê o repositório.
+permissions:
+  contents: read
+
+jobs:
+  repo-rules:
+    name: Regras do repositório (Actions fixadas por hash)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Testes do verificador
+        run: go test ./scripts/...
+      - name: Verificar Actions fixadas por hash
+        run: go run ./scripts/check-actions-pinned
+
+  secrets:
+    name: Segredos (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # histórico completo: segredo apagado depois ainda está no histórico
+          persist-credentials: false
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Trivy e Semgrep vêm da Action do duna-security. Aqui não há código Go: o que mais
+  # importa é o Trivy (má configuração e segredos em YAML).
+  seguranca:
+    name: Segurança (Trivy e Semgrep)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ViniciusBrobowski/duna-security@6e86b64615cb2d4e4c9e09fa3ae638ef54c8e177 # merge do PR #3
+        with:
+          semgrep-registry-rules: "p/security-audit"

@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: redis
+  namespace: argocd
+spec:
+  project: duna
+  # Duas fontes: o chart (repositório de charts) e os values (este repositório).
+  # "ref: values" dá um apelido ao segundo, usado no caminho $values/... do primeiro.
+  sources:
+    - repoURL: https://groundhog2k.github.io/helm-charts/
+      chart: redis
+      targetRevision: 2.5.5
+      helm:
+        releaseName: redis
+        valueFiles:
+          - $values/values/local/redis.yaml
+    - repoURL: https://github.com/ViniciusBrobowski/duna-gitops
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: duna
+  # Sem "automated": a sincronização é manual de propósito (ADR 0006). O Argo CD mostra
+  # o diff e você manda aplicar.
+  syncPolicy: {}
