@@ -21,4 +21,10 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: duna
-  syncPolicy: {}
+  syncPolicy:
+    automated:
+      prune: true     # apaga do cluster o que saiu do Git
+      selfHeal: true  # desfaz mudança feita à mão no cluster
+    retry:
+      limit: 5        # tenta de novo se falhar (ex.: canal antes do RabbitMQ)
+      backoff: { duration: 10s, factor: 2, maxDuration: 3m }
