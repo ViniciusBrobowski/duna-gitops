@@ -26,6 +26,10 @@ Vale para cluster novo ou Docker Desktop resetado. **Se só desligou o notebook*
 `kubectl -n argocd get applications` (Redis e RabbitMQ não têm persistência: os dados dos
 testes somem).
 
+**Atalho:** `bash scripts/subir-homologacao.sh` (no Git Bash) faz os cinco passos abaixo e
+espera as Applications ficarem prontas. Pode rodar de novo: o que já existe é mantido e o
+Secret nunca é sobrescrito. Os passos a seguir explicam o que ele faz.
+
 Ferramentas: Docker Desktop com Kubernetes, `kubectl`, `helm` e (para o Secret) `openssl`
 (vem no Git Bash). Execute **nesta ordem**:
 
