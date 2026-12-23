@@ -1,0 +1,17 @@
+# Values do chart argo/argocd-image-updater (versão 1.5.4, ADR 0007). Instalação à mão:
+#   helm install image-updater argo/argocd-image-updater --version 1.5.4 -n argocd \
+#     -f bootstrap/image-updater/values.yaml --wait
+# Só no cluster de homologação. Produção NUNCA recebe atualização automática.
+image:
+  # Fixada por digest (regra do projeto). v1.5.1 = appVersion deste chart.
+  tag: "v1.5.1@sha256:7f85ddf6089fe61be3b7e05f3d9d3aa9376076a884e83477d6249784e00305f9"
+  pullPolicy: IfNotPresent
+
+config:
+  # Autoria dos commits de write-back. Identidade genérica, sem dado pessoal.
+  git.user: duna-image-updater
+  git.email: image-updater@users.noreply.github.com
+
+resources:
+  requests: { cpu: 25m, memory: 64Mi }
+  limits: { memory: 256Mi }

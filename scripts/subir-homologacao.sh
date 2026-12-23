@@ -37,15 +37,15 @@ else
   echo "    Secret criado"
 fi
 
-echo "==> 3/5 Imagem do canal no Docker local"
+echo "==> 3/5 Imagem do canal"
+REPO="$(sed -n 's/^[[:space:]]*repository:[[:space:]]*\([^[:space:]#]*\).*/\1/p' "$RAIZ/values/homolog/canal.yaml" | head -1)"
 TAG="$(sed -n 's/^[[:space:]]*tag:[[:space:]]*\([^[:space:]#]*\).*/\1/p' "$RAIZ/values/homolog/canal.yaml" | head -1)"
-if [[ -z "$TAG" ]]; then
-  echo "    aviso: não achei a tag em values/homolog/canal.yaml"
-elif docker image inspect "duna-channel:$TAG" >/dev/null 2>&1; then
-  echo "    duna-channel:$TAG presente"
+if [[ "$REPO" == ghcr.io/* ]]; then
+  echo "    vem do GHCR (público): $REPO:$TAG"
+elif [[ -n "$TAG" ]] && docker image inspect "duna-channel:$TAG" >/dev/null 2>&1; then
+  echo "    duna-channel:$TAG presente no Docker local"
 else
-  echo "    AVISO: duna-channel:$TAG não existe no Docker local; o canal ficará em ImagePullBackOff."
-  echo "    Reconstrua a partir do commit da tag (README, passo 3) ou use a imagem do GHCR."
+  echo "    AVISO: imagem do canal ($REPO:$TAG) não encontrada; o canal ficará em ImagePullBackOff."
 fi
 
 echo "==> 4/5 Projeto e Applications"

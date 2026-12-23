@@ -1,8 +1,7 @@
-# Canal no ambiente de homologação (Docker Desktop). A imagem vem do Docker local:
-#   docker build -t duna-channel:dev-<commit> .   (na raiz do duna-channel)
-# Use uma tag NOVA a cada versão: com a tag fixa "dev" o nó reaproveita a imagem antiga
-# (imagePullPolicy IfNotPresent) e o pod novo roda código velho.
-# Na OCI isto vira uma tag imutável publicada num registro (ADR da migração).
+# Canal no ambiente de homologação (Docker Desktop). A imagem vem do GHCR (pública),
+# publicada pelo CI do duna-channel a cada merge na main. O Argo CD Image Updater atualiza
+# a tag abaixo por PR (ADR 0007); não edite à mão a não ser para voltar a uma versão.
 image:
-  tag: dev-cc3d3d3
+  repository: ghcr.io/viniciusbrobowski/duna-channel
+  tag: sha-7cc6226
   pullPolicy: IfNotPresent
