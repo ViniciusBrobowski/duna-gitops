@@ -20,16 +20,53 @@ Applications, outro destino e outros values).
 | `rabbitmq` | `groundhog2k/rabbitmq` 2.3.11 | imagens fixadas por digest; usa o Secret `rabbitmq-auth` |
 | `canal` | `duna-channel`, `deploy/helm/duna-channel`, **fixado por commit** | imagem `duna-channel:dev-<commit>` (Docker local) |
 
-## Como subir do zero (homologação)
-Com o Argo CD já instalado no namespace `argocd` e o namespace `duna` criado:
-```bash
-kubectl create namespace duna
-kubectl apply -f bootstrap/appproject.yaml
-kubectl apply -f apps/homolog/
-```
-As Applications têm **sincronização automática** com `prune` e `selfHeal`: ao aplicá-las, o
-Argo CD cria tudo sozinho. O canal pode reiniciar algumas vezes até o RabbitMQ ficar pronto
-(`retry` com espera crescente); estabiliza sozinho.
+## Recriar o ambiente do zero (homologação)
+Vale para cluster novo ou Docker Desktop resetado. **Se só desligou o notebook**, nada disso
+é preciso: abra o Docker Desktop, espere o Kubernetes ficar verde e confira
+`kubectl -n argocd get applications` (Redis e RabbitMQ não têm persistência: os dados dos
+testes somem).
+
+Ferramentas: Docker Desktop com Kubernetes, `kubectl`, `helm` e (para o Secret) `openssl`
+(vem no Git Bash). Execute **nesta ordem**:
+
+1. **Instalar o Argo CD** (versão fixada, ver ADR 0006):
+   ```bash
+   helm repo add argo https://argoproj.github.io/argo-helm
+   helm repo update
+   helm install argocd argo/argo-cd --version 10.20.12 -n argocd --create-namespace --wait
+   ```
+2. **Criar o namespace e o Secret do RabbitMQ**, antes das Applications (o RabbitMQ lê este
+   Secret ao subir; veja a seção Segredos):
+   ```bash
+   kubectl create namespace duna
+   kubectl -n duna create secret generic rabbitmq-auth \
+     --from-literal=user=duna \
+     --from-literal=password="$(openssl rand -hex 16)" \
+     --from-literal=cookie="$(openssl rand -hex 24)"
+   ```
+3. **Garantir a imagem do canal no Docker local.** O `values/homolog/canal.yaml` usa uma tag
+   `dev-<commit>` que só existe na máquina. Se ela sumiu (reset do Docker), reconstrua a
+   partir do commit da tag, no repositório `duna-channel`:
+   ```bash
+   git checkout <commit>          # o mesmo da tag em values/homolog/canal.yaml
+   docker build -t duna-channel:dev-<commit> .
+   git switch main
+   ```
+   Sem a imagem, o canal fica em `ImagePullBackOff`. (Quando o `values` passar a apontar
+   para o GHCR, ADR 0007, este passo deixa de existir.)
+4. **Aplicar o projeto e as Applications**:
+   ```bash
+   kubectl apply -f bootstrap/appproject.yaml
+   kubectl apply -f apps/homolog/
+   ```
+5. **Conferir.** Em alguns minutos as três Applications devem ficar `Synced` e `Healthy`:
+   ```bash
+   kubectl -n argocd get applications
+   kubectl -n duna get pods
+   ```
+As Applications têm **sincronização automática** com `prune` e `selfHeal`: o Argo CD cria
+tudo sozinho. O canal pode reiniciar algumas vezes até o RabbitMQ ficar pronto (`retry` com
+espera crescente); estabiliza sozinho.
 
 ### Se já existem releases instalados com `helm install`
 Remova-os antes da primeira sincronização, senão o Helm e o Argo CD disputam os mesmos
