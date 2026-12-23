@@ -1,0 +1,36 @@
+# Diz ao Image Updater qual imagem observar e onde escrever a tag nova.
+# Aplicar DEPOIS de instalar o Image Updater (o CRD vem com o chart):
+#   kubectl apply -f bootstrap/image-updater/canal.yaml
+#
+# Segurança do fluxo: o Image Updater só ABRE UM PR no duna-gitops (não faz push direto).
+# O PR passa pelos checks do ruleset. O Secret "git-creds" (token fine-grained restrito a
+# este repositório) é criado à mão no cluster e nunca entra no Git.
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  name: canal
+  namespace: argocd
+spec:
+  writeBackConfig:
+    method: "git:secret:git-creds"
+    gitConfig:
+      # A Application tem duas fontes (chart no duna-channel, values aqui). A escrita deve
+      # ir para ESTE repositório, onde ficam os values.
+      repository: https://github.com/ViniciusBrobowski/duna-gitops
+      branch: main
+      writeBackTarget: "helmvalues:/values/homolog/canal.yaml"
+      pullRequest:
+        github: {}
+  applicationRefs:
+    - namePattern: canal
+      images:
+        - alias: canal
+          imageName: ghcr.io/viniciusbrobowski/duna-channel
+          commonUpdateSettings:
+            # As tags são sha-<7 do commit>: não ordenam sozinhas, então vale a data de build.
+            updateStrategy: newest-build
+            allowTags: "regexp:^sha-[0-9a-f]{7}$"
+          manifestTargets:
+            helm:
+              name: image.repository
+              tag: image.tag

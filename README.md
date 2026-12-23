@@ -18,7 +18,7 @@ Applications, outro destino e outros values).
 |---|---|---|
 | `redis` | `groundhog2k/redis` 2.5.5 | imagem fixada por digest |
 | `rabbitmq` | `groundhog2k/rabbitmq` 2.3.11 | imagens fixadas por digest; usa o Secret `rabbitmq-auth` |
-| `canal` | `duna-channel`, `deploy/helm/duna-channel`, **fixado por commit** | imagem `duna-channel:dev-<commit>` (Docker local) |
+| `canal` | `duna-channel`, `deploy/helm/duna-channel`, **fixado por commit** | imagem do GHCR, tag atualizada pelo Image Updater |
 
 ## Recriar o ambiente do zero (homologação)
 Vale para cluster novo ou Docker Desktop resetado. **Se só desligou o notebook**, nada disso
@@ -48,16 +48,10 @@ Ferramentas: Docker Desktop com Kubernetes, `kubectl`, `helm` e (para o Secret) 
      --from-literal=password="$(openssl rand -hex 16)" \
      --from-literal=cookie="$(openssl rand -hex 24)"
    ```
-3. **Garantir a imagem do canal no Docker local.** O `values/homolog/canal.yaml` usa uma tag
-   `dev-<commit>` que só existe na máquina. Se ela sumiu (reset do Docker), reconstrua a
-   partir do commit da tag, no repositório `duna-channel`:
-   ```bash
-   git checkout <commit>          # o mesmo da tag em values/homolog/canal.yaml
-   docker build -t duna-channel:dev-<commit> .
-   git switch main
-   ```
-   Sem a imagem, o canal fica em `ImagePullBackOff`. (Quando o `values` passar a apontar
-   para o GHCR, ADR 0007, este passo deixa de existir.)
+3. **Imagem do canal.** O `values/homolog/canal.yaml` aponta para o GHCR (pacote público,
+   publicado pelo CI do `duna-channel`): o cluster puxa sozinho, sem build local. Se alguém
+   voltar o `values` para uma imagem local (`duna-channel:dev-<commit>`), reconstrua-a no
+   `duna-channel` (`git checkout <commit>` e `docker build -t duna-channel:dev-<commit> .`).
 4. **Aplicar o projeto e as Applications**:
    ```bash
    kubectl apply -f bootstrap/appproject.yaml
@@ -111,3 +105,19 @@ Troque a senha e apague o Secret inicial depois do primeiro acesso.
 - Nenhum segredo no repositório (gitleaks no CI).
 - Trivy e Semgrep pela Action do [duna-security](https://github.com/ViniciusBrobowski/duna-security).
 - Mudanças entram por Pull Request, com os checks obrigatórios verdes.
+
+## Argo CD Image Updater (homologação)
+Atualiza a tag da imagem do canal sozinho: observa o GHCR e **abre um PR** neste repositório
+quando surge uma tag `sha-<commit>` mais nova (ADR 0007). Só no cluster de homologação;
+produção nunca é atualizada automaticamente.
+```bash
+# 1. Secret com o token (fine-grained, SÓ este repositório; Contents e Pull requests: leitura e escrita)
+kubectl -n argocd create secret generic git-creds \
+  --from-literal=username=<seu-usuario-github> --from-literal=password=<token>
+# 2. Instalar o Image Updater
+helm install image-updater argo/argocd-image-updater --version 1.5.4 -n argocd \
+  -f bootstrap/image-updater/values.yaml --wait
+# 3. Dizer o que observar
+kubectl apply -f bootstrap/image-updater/canal.yaml
+```
+O token nunca entra no Git.
