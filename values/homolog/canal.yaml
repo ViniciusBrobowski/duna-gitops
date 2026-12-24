@@ -6,11 +6,18 @@ image:
   tag: sha-8bf3a15
   pullPolicy: IfNotPresent
 
-# TESTE de autoscaling pela fila: canal lento (5s por aviso) e KEDA de 1 a 5 pods. Reverter depois.
+# TESTE de autoscaling e pré-aquecimento: canal lento (5s por aviso), KEDA de 1 a 5 pods e janela cron. Reverter depois.
 lento: "5s"
 autoscaling:
   enabled: true
   minReplicas: 1
   maxReplicas: 5
   queueLength: 10
-  managementHost: "http://rabbitmq.duna.svc.cluster.local:15672/"
+  # managementHost vazio: o chart monta o nome completo (corrigido no duna-channel#13).
+  # Pré-aquecimento: das 00:17 às 00:37 (Brasília) garante 3 pods antes da rajada.
+  cron:
+    enabled: true
+    timezone: America/Sao_Paulo
+    start: "17 0 * * *"
+    end: "37 0 * * *"
+    desiredReplicas: 3
