@@ -7,7 +7,11 @@ nos repositórios deles. Decisão registrada no
 
 ## Estrutura
 ```
-bootstrap/appproject.yaml     # AppProject "duna" (aplicado uma vez, à mão)
+bootstrap/                    # aplicado UMA vez, à mão: projetos e a Application raiz
+  appproject.yaml             #   projeto "duna" (redis, rabbitmq, canal)
+  appproject-plataforma.yaml  #   projeto da raiz (só cria Applications)
+  appproject-default.yaml     #   tranca o projeto "default"
+  root-homolog.yaml           #   Application raiz (app-of-apps) da homologação
 apps/<ambiente>/<app>.yaml    # as Applications do Argo CD
 values/<ambiente>/<app>.yaml  # o que muda por ambiente
 ```
@@ -54,8 +58,8 @@ Ferramentas: Docker Desktop com Kubernetes, `kubectl`, `helm` e (para o Secret) 
    `duna-channel` (`git checkout <commit>` e `docker build -t duna-channel:dev-<commit> .`).
 4. **Aplicar o projeto e as Applications**:
    ```bash
-   kubectl apply -f bootstrap/appproject.yaml
-   kubectl apply -f apps/homolog/
+   kubectl apply -f bootstrap/appproject.yaml -f bootstrap/appproject-plataforma.yaml -f bootstrap/appproject-default.yaml
+   kubectl apply -f bootstrap/root-homolog.yaml
    ```
 5. **Conferir.** Em alguns minutos as três Applications devem ficar `Synced` e `Healthy`:
    ```bash
@@ -97,7 +101,8 @@ Troque a senha e apague o Secret inicial depois do primeiro acesso.
 1. Edite o arquivo de values (ou a versão do chart na Application) e abra um PR.
 2. Depois do merge, o Argo CD detecta a mudança e aplica sozinho (por padrão consulta o Git
    a cada ~3 minutos). Acompanhe na interface.
-3. Para subir uma versão do chart do canal, troque o commit em `apps/homolog/canal.yaml`.
+3. Para subir uma versão do chart do canal, troque o commit em `apps/homolog/canal.yaml`
+   (a Application raiz `apps-homolog` aplica a mudança, sem `kubectl apply`).
    Nunca use `--set`, `helm upgrade` ou `kubectl edit` à mão: o `selfHeal` desfaz a mudança.
 
 ## Regras do repositório
@@ -129,3 +134,16 @@ O PR de tag aberto pelo Image Updater é mergeado sozinho quando os checks obrig
 `values/homolog/canal.yaml` (conferido por `scripts/validar-pr-imagem.sh`); qualquer outro PR
 segue para revisão humana. **Produção nunca é auto-mergeada** (ADR 0007). Depende do ruleset
 da `main` exigir os checks: sem ele, o auto-merge mergearia na hora.
+
+### Application raiz (app-of-apps)
+`bootstrap/root-homolog.yaml` cria sozinha as Applications de `apps/homolog/`. Por isso mudar o
+commit do chart ou qualquer Application é só um PR. Decisões de segurança:
+- **Projeto próprio (`plataforma`)**: a raiz só pode criar objetos `Application`, lendo só
+  deste repositório; não cria Deployment, Secret nem nada de escopo de cluster.
+- **Projeto `default` trancado**: sem isso, quem mergeasse em `apps/` poderia criar uma
+  Application no projeto `default` (aberto) e escapar das regras do projeto `duna`.
+- **`prune: false` na raiz**: apagar o arquivo de uma Application **não** a apaga do cluster
+  (levaria junto o que ela criou; Redis e RabbitMQ não têm persistência). Remover um app é
+  deliberado: `kubectl -n argocd delete application <nome>`.
+- Os próprios projetos e a raiz continuam aplicados à mão (galinha e ovo: alguém precisa criar
+  a raiz). Mudanças neles exigem `kubectl apply -f bootstrap/...`.

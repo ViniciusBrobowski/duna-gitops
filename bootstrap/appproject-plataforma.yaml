@@ -1,0 +1,19 @@
+# Projeto da Application RAIZ (app-of-apps). Aplicado UMA vez, à mão.
+# A raiz só pode fazer uma coisa: criar/atualizar objetos "Application" no namespace argocd,
+# lendo SÓ deste repositório. Não cria Deployment, Secret, nem nada de escopo de cluster.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: plataforma
+  namespace: argocd
+spec:
+  description: Application raiz do GitOps (só cria Applications)
+  sourceRepos:
+    - https://github.com/ViniciusBrobowski/duna-gitops
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: argocd
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: argoproj.io
+      kind: Application

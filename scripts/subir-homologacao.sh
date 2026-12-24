@@ -48,10 +48,13 @@ else
   echo "    AVISO: imagem do canal ($REPO:$TAG) não encontrada; o canal ficará em ImagePullBackOff."
 fi
 
-echo "==> 4/5 Projeto e Applications"
-kubectl apply -f "$RAIZ/bootstrap/appproject.yaml" >/dev/null
-kubectl apply -f "$RAIZ/apps/homolog/" >/dev/null
-echo "    aplicados"
+echo "==> 4/5 Projetos e Application raiz (app-of-apps)"
+kubectl apply -f "$RAIZ/bootstrap/appproject.yaml" \
+              -f "$RAIZ/bootstrap/appproject-plataforma.yaml" \
+              -f "$RAIZ/bootstrap/appproject-default.yaml" >/dev/null
+# A raiz cria sozinha as Applications de apps/homolog/ (redis, rabbitmq, canal).
+kubectl apply -f "$RAIZ/bootstrap/root-homolog.yaml" >/dev/null
+echo "    aplicados (a raiz cuida das Applications)"
 
 echo "==> 5/5 Aguardando Synced e Healthy (até 6 min)"
 fim=$((SECONDS + 360))
@@ -60,7 +63,7 @@ while (( SECONDS < fim )); do
   total="$(echo "$saida" | grep -c . || true)"
   ok="$(echo "$saida" | awk '$2=="Synced" && $3=="Healthy"' | grep -c . || true)"
   printf '    %s/%s prontas\r' "$ok" "$total"
-  if (( total >= 3 && ok == total )); then echo; echo "Pronto."; kubectl -n argocd get applications; exit 0; fi
+  if (( total >= 4 && ok == total )); then echo; echo "Pronto."; kubectl -n argocd get applications; exit 0; fi
   sleep 10
 done
 echo; echo "Tempo esgotado. Estado atual:" >&2
