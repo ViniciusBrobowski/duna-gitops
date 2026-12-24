@@ -13,4 +13,4 @@ autoscaling:
   minReplicas: 1
   maxReplicas: 5
   queueLength: 10
-  managementHost: "http://rabbitmq:15672/"
+  managementHost: "http://rabbitmq.duna.svc.cluster.local:15672/"
