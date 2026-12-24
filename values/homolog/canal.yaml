@@ -3,5 +3,5 @@
 # a tag abaixo por PR (ADR 0007); não edite à mão a não ser para voltar a uma versão.
 image:
   repository: ghcr.io/viniciusbrobowski/duna-channel
-  tag: sha-83eb513
+  tag: sha-15d9b70
   pullPolicy: IfNotPresent
