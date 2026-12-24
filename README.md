@@ -121,3 +121,11 @@ helm install image-updater argo/argocd-image-updater --version 1.5.4 -n argocd \
 kubectl apply -f bootstrap/image-updater/canal.yaml
 ```
 O token nunca entra no Git.
+
+### Auto-merge em homologação
+O PR de tag aberto pelo Image Updater é mergeado sozinho quando os checks obrigatórios passam
+(`.github/workflows/auto-merge-homologacao.yml`). Só vale para uma branch `image-updater-*`
+**deste** repositório que altere apenas a linha `tag: sha-<7 hex>` de
+`values/homolog/canal.yaml` (conferido por `scripts/validar-pr-imagem.sh`); qualquer outro PR
+segue para revisão humana. **Produção nunca é auto-mergeada** (ADR 0007). Depende do ruleset
+da `main` exigir os checks: sem ele, o auto-merge mergearia na hora.

@@ -1,0 +1,46 @@
+name: auto-merge-homologacao
+
+# ADR 0007: em homologação, a atualização de tag aberta pelo Argo CD Image Updater é
+# mergeada sozinha QUANDO os checks obrigatórios passam. Produção nunca entra aqui.
+#
+# O auto-merge só ESPERA os checks se o ruleset da main os exigir (é ele quem garante).
+# Este workflow apenas liga o auto-merge, e só para um PR que:
+#   - vem de uma branch deste repositório começando com "image-updater-" (não de fork);
+#   - altera SOMENTE a linha "tag: sha-<7 hex>" de values/homolog/canal.yaml
+#     (conferido por scripts/validar-pr-imagem.sh).
+# Qualquer outro PR segue para revisão humana, mesmo com o prefixo na branch.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+# Menor privilégio: nada por padrão; o job pede só o que precisa.
+permissions: {}
+
+jobs:
+  habilitar:
+    name: Auto-merge da tag de homologação
+    if: >-
+      startsWith(github.head_ref, 'image-updater-') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write       # necessário para o gh pr merge --auto
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # o script vem da main (código revisado), não da branch do PR
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Conferir que só a tag da imagem mudou
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: bash scripts/validar-pr-imagem.sh "$PR" "$REPO"
+      - name: Ligar o auto-merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: gh pr merge "$PR" --repo "$REPO" --auto --merge
