@@ -6,5 +6,5 @@ image:
   tag: sha-15d9b70
   pullPolicy: IfNotPresent
 
-# TESTE (roteiro de canal com defeito): entrega cada mensagem duas vezes. Reverter depois.
-duplica: true
+# TESTE (roteiro de canal com defeito): espera 5s antes de processar cada mensagem. Reverter depois.
+lento: "5s"
