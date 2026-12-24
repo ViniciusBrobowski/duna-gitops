@@ -3,7 +3,7 @@
 # a tag abaixo por PR (ADR 0007); não edite à mão a não ser para voltar a uma versão.
 image:
   repository: ghcr.io/viniciusbrobowski/duna-channel
-  tag: sha-8bf3a15
+  tag: sha-38c715e
   pullPolicy: IfNotPresent
 
 # TESTE de autoscaling pela fila: canal lento (5s por aviso) e KEDA de 1 a 5 pods. Reverter depois.
