@@ -1,0 +1,26 @@
+# Application RAIZ (app-of-apps) da homologação. Aplicada UMA vez, à mão; depois disso o
+# Argo CD gerencia as Applications de apps/homolog/ (redis, rabbitmq, canal): mudar o commit
+# do chart ou qualquer Application passa a ser só um PR.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: apps-homolog
+  namespace: argocd
+spec:
+  project: plataforma
+  source:
+    repoURL: https://github.com/ViniciusBrobowski/duna-gitops
+    targetRevision: main
+    path: apps/homolog
+    directory:
+      recurse: false
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      # prune FALSO de propósito: apagar um arquivo de apps/ NÃO apaga a Application. Uma
+      # Application removida levaria junto o que ela criou (Redis e RabbitMQ não têm
+      # persistência). Remover um app é uma ação deliberada, feita à mão.
+      prune: false
+      selfHeal: true

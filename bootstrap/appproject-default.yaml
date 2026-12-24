@@ -1,0 +1,14 @@
+# Tranca o projeto "default" do Argo CD (por padrão ele aceita qualquer repositório e qualquer
+# destino). Com o app-of-apps, quem puder mergear em apps/ poderia criar uma Application no
+# projeto "default" e escapar das regras do projeto "duna". Fechando o "default", toda
+# Application precisa declarar um projeto restrito. Aplicado UMA vez, à mão.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: default
+  namespace: argocd
+spec:
+  sourceRepos: []
+  destinations: []
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist: []
