@@ -5,3 +5,12 @@ image:
   repository: ghcr.io/viniciusbrobowski/duna-channel
   tag: sha-15d9b70
   pullPolicy: IfNotPresent
+
+# TESTE de autoscaling pela fila: canal lento (5s por aviso) e KEDA de 1 a 5 pods. Reverter depois.
+lento: "5s"
+autoscaling:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 5
+  queueLength: 10
+  managementHost: "http://rabbitmq:15672/"
