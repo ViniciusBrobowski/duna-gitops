@@ -10,6 +10,7 @@ nos repositórios deles. Decisão registrada no
 bootstrap/                    # aplicado UMA vez, à mão: projetos e a Application raiz
   appproject.yaml             #   projeto "duna" (redis, rabbitmq, canal)
   appproject-plataforma.yaml  #   projeto da raiz (só cria Applications)
+  appproject-keda.yaml        #   projeto do KEDA (recursos de cluster só do que o chart cria)
   appproject-default.yaml     #   tranca o projeto "default"
   root-homolog.yaml           #   Application raiz (app-of-apps) da homologação
 apps/<ambiente>/<app>.yaml    # as Applications do Argo CD
@@ -58,7 +59,7 @@ Ferramentas: Docker Desktop com Kubernetes, `kubectl`, `helm` e (para o Secret) 
    `duna-channel` (`git checkout <commit>` e `docker build -t duna-channel:dev-<commit> .`).
 4. **Aplicar o projeto e as Applications**:
    ```bash
-   kubectl apply -f bootstrap/appproject.yaml -f bootstrap/appproject-plataforma.yaml -f bootstrap/appproject-default.yaml
+   kubectl apply -f bootstrap/appproject.yaml -f bootstrap/appproject-plataforma.yaml -f bootstrap/appproject-keda.yaml -f bootstrap/appproject-default.yaml
    kubectl apply -f bootstrap/root-homolog.yaml
    ```
 5. **Conferir.** Em alguns minutos as três Applications devem ficar `Synced` e `Healthy`:

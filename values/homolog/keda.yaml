@@ -1,0 +1,12 @@
+# KEDA na homologação (Docker Desktop). Valores só de recursos: o padrão do chart pede 1 CPU
+# e 1000Mi de limite por componente, demais para um notebook. [medir e ajustar]
+resources:
+  operator:
+    requests: { cpu: 50m, memory: 100Mi }
+    limits: { memory: 300Mi }
+  metricServer:
+    requests: { cpu: 50m, memory: 100Mi }
+    limits: { memory: 300Mi }
+  webhooks:
+    requests: { cpu: 25m, memory: 50Mi }
+    limits: { memory: 150Mi }

@@ -1,0 +1,30 @@
+# Projeto do KEDA (autoscaling por fila). Aplicado UMA vez, à mão (como os outros projetos).
+# O KEDA precisa de recursos de escopo de cluster (CRDs, ClusterRole, APIService...), o que o
+# projeto "duna" proíbe de propósito. Em vez de afrouxar o "duna", o KEDA tem projeto próprio:
+#  - só o chart do KEDA e este repositório como origem;
+#  - só os namespaces "keda" e "kube-system" (o chart cria um RoleBinding de leitura de
+#    autenticação em kube-system);
+#  - só os tipos de recurso de cluster que o chart do KEDA realmente cria (conferido com
+#    "helm template" na versão fixada).
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: keda
+  namespace: argocd
+spec:
+  description: KEDA (autoscaling orientado a eventos)
+  sourceRepos:
+    - https://kedacore.github.io/charts
+    - https://github.com/ViniciusBrobowski/duna-gitops
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: keda
+    - server: https://kubernetes.default.svc
+      namespace: kube-system
+  clusterResourceWhitelist:
+    - { group: "", kind: Namespace }
+    - { group: apiextensions.k8s.io, kind: CustomResourceDefinition }
+    - { group: rbac.authorization.k8s.io, kind: ClusterRole }
+    - { group: rbac.authorization.k8s.io, kind: ClusterRoleBinding }
+    - { group: apiregistration.k8s.io, kind: APIService }
+    - { group: admissionregistration.k8s.io, kind: ValidatingWebhookConfiguration }
